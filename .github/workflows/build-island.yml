@@ -11,10 +11,6 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Switch platform toolset to v143
-        shell: pwsh
-        run: .\scripts\set-platform-toolset.ps1 -Toolset v143
-
       - name: Bootstrap vcpkg and integrate with MSBuild
         shell: pwsh
         run: |
@@ -25,9 +21,16 @@ jobs:
       - name: Build Release x64
         shell: pwsh
         run: |
-          $vs = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -version "[17.0,18.0)" -latest -property installationPath
+          $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
+          $vs = & $vswhere -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
+          if (-not $vs) { throw "Visual Studio with VC tools not found" }
+          Write-Host "VS: $vs"
+          $msvcRoot = Join-Path $vs "VC\Tools\MSVC"
+          $latestMsvc = (Get-ChildItem $msvcRoot -Directory | Sort-Object Name -Descending | Select-Object -First 1).Name
+          Write-Host "MSVC: $latestMsvc"
+          $toolset = if ($latestMsvc -like "14.5*") { "v145" } else { "v143" }
           $msbuild = Join-Path $vs "MSBuild\Current\Bin\MSBuild.exe"
-          & $msbuild "src\Snap.Hutao.Remastered.UnlockerIsland.sln" /t:Snap_Hutao_Remastered_UnlockerIsland /p:Configuration=Release /p:Platform=x64 /m
+          & $msbuild "src\Snap.Hutao.Remastered.UnlockerIsland.sln" /t:Snap_Hutao_Remastered_UnlockerIsland /p:Configuration=Release /p:Platform=x64 /p:PlatformToolset=$toolset /m
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - uses: actions/upload-artifact@v4

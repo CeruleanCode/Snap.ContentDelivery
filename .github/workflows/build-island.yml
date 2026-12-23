@@ -1,0 +1,36 @@
+name: Build UnlockerIsland
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [master]
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Switch platform toolset to v143
+        shell: pwsh
+        run: .\scripts\set-platform-toolset.ps1 -Toolset v143
+
+      - name: Bootstrap vcpkg and integrate with MSBuild
+        shell: pwsh
+        run: |
+          git clone --depth 1 https://github.com/microsoft/vcpkg.git "$env:RUNNER_TEMP\vcpkg"
+          & "$env:RUNNER_TEMP\vcpkg\bootstrap-vcpkg.bat" -disableMetrics
+          & "$env:RUNNER_TEMP\vcpkg\vcpkg.exe" integrate install
+
+      - name: Build Release x64
+        shell: pwsh
+        run: |
+          $vs = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -version "[17.0,18.0)" -latest -property installationPath
+          $msbuild = Join-Path $vs "MSBuild\Current\Bin\MSBuild.exe"
+          & $msbuild "src\Snap.Hutao.Remastered.UnlockerIsland.sln" /t:Snap_Hutao_Remastered_UnlockerIsland /p:Configuration=Release /p:Platform=x64 /m
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Snap.Hutao.Remastered.UnlockerIsland
+          path: src/x64/Release/Snap.Hutao.Remastered.UnlockerIsland.dll

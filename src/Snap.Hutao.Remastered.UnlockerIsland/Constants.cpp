@@ -13,14 +13,9 @@ std::list<std::wstring> GrassPrefix
 	L"BigWorld_",
 };
 
-std::list<std::wstring> BeyondWhiteList
+std::list<std::wstring> BeyondBlackList
 {
-	L"45694132064",
-	L"24339714898",
-	L"41376171429",
-	L"15605228819", // 剑斗木桩
-	L"7448990007",  // B站的一个木桩
-	L"24196747524",
+	L"32881931785", // test GUID: only matched GUID triggers resist
 };
 
 const char* PAIMON_PATH = "/EntityRoot/OtherGadgetRoot/NPC_Guide_Paimon(Clone)";

@@ -41,19 +41,15 @@ bool RemoveTeamProgress::IsEnabled()
 
 void RemoveTeamProgress::HookOpenTeam()
 {
-    if (g_pEnv->RemoveTeamProgress && checkCanEnter && openTeamPageAccordingly && !CheckResistInBeyd())
-    {
-        CheckCanEnterFn checkCanEnterFunc = (CheckCanEnterFn)checkCanEnter;
-        if (checkCanEnterFunc())
-        {
-            reinterpret_cast<OpenTeamPageAccordinglyFn>(openTeamPageAccordingly)(false);
-            return;
-        }
-    }
+	if (g_pEnv->RemoveTeamProgress && openTeamPageAccordingly)
+	{
+		reinterpret_cast<OpenTeamPageAccordinglyFn>(openTeamPageAccordingly)(false);
+		return;
+	}
 
-    if (originalOpenTeam)
-    {
-        OpenTeamFn original = (OpenTeamFn)originalOpenTeam;
-        original();
-    }
+	if (originalOpenTeam)
+	{
+		OpenTeamFn original = (OpenTeamFn)originalOpenTeam;
+		original();
+	}
 }

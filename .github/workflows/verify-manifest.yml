@@ -1,0 +1,16 @@
+name: Verify signed manifest
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [master]
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify signature, sizes, and SHA-256 hashes
+        shell: pwsh
+        run: ./scripts/verify-manifest.ps1 -Manifest manifest.json -Signature manifest.sig -PublicKey manifest.pub.pem -Root .

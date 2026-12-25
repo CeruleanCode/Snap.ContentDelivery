@@ -2,6 +2,12 @@
 # Set default behavior to automatically normalize line endings.
 ###############################################################################
 * text=auto
+# Signed manifest bytes and artifacts must never undergo EOL conversion.
+manifest.json -text
+manifest.sig -text
+*.pem -text
+*.exe binary
+*.dll binary
 
 ###############################################################################
 # Set default behavior for command prompt diff.

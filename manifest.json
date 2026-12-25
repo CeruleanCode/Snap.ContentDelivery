@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "repository": "CeruleanCode/Snap.ContentDelivery",
+  "generatedAt": "2026-12-25T09:02:34Z",
+  "signatureAlgorithm": "ECDSA-P256-SHA256-DER",
+  "fullTrust": {
+    "fileName": "Snap.Hutao.Remastered.FullTrust.exe",
+    "sha256": "5861CEDC492F3A22846DCE5FC08335336EFFBA96AAE05D927A7D83B869CC5D23",
+    "size": 2982888,
+    "source": "zh8416/Snap.ContentDelivery @ d4dbbe89 (unmodified binary)",
+    "signerSubject": "CN=SnapHutaoRemasteringProject",
+    "license": "Third-party binary; source not available; not covered by this repository's MIT license"
+  },
+  "island": [
+    {
+      "gameVersion": "7.3.0",
+      "fileName": "Snap.Hutao.Remastered.UnlockerIsland_7.3.0.dll",
+      "sha256": "BF3F1F8763DC352C96C1EE0ED20A4B49CD23BDB3FA94E8F282CDED867785A9C5",
+      "size": 317952,
+      "sourceRepository": "https://github.com/zh8416/Snap.Hutao.Remastered.UnlockerIsland",
+      "sourceCommit": "e25782b65fb492e05e143e881cb5254a5541d2ef",
+      "buildRun": "https://github.com/zh8416/Snap.Hutao.Remastered.UnlockerIsland/actions/runs/51387148817",
+      "buildArtifactId": 17685536703,
+      "license": "MIT (source); see LICENSE.txt",
+      "customizations": [
+        "BeyondBlackList: allow UID 32881931785 and 千星奇域",
+        "Disable team progress bar restriction"
+      ]
+    }
+  ]
+}

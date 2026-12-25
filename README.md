@@ -1,67 +1,37 @@
-# Snap.Hutao.Remastered.UnlockIsland
+# Snap.ContentDelivery
 
-## Visual Studio project files
+Public source, build provenance, and signed content manifest for the local Hutao Remastered port.
 
-This repository keeps both solution formats:
+## Contents
 
-- `src/Snap.Hutao.Remastered.UnlockerIsland.slnx` for newer Visual Studio versions.
-- `src/Snap.Hutao.Remastered.UnlockerIsland.sln` for Visual Studio 2022.
+- `src/` — MIT-licensed UnlockerIsland source (based on `Rukkhadevata123/Snap.Hutao.Remastered.UnlockerIsland`, with the `zh8416` local customizations).
+- `Snap.Hutao.Remastered.UnlockerIsland_7.3.0.dll` — CI-built artifact from commit `e25782b65fb492e05e143e881cb5254a5541d2ef` (run `51387148817`, artifact `17685536703`).
+- `Snap.Hutao.Remastered.FullTrust.exe` — unmodified third-party helper required by the host's named-pipe protocol; see `THIRD_PARTY_NOTICES.md`.
+- `manifest.json` — schema-versioned artifact list (game version, size, SHA-256, source commit, build run).
+- `manifest.sig` — detached ECDSA P-256 / SHA-256 (DER) signature over the exact `manifest.json` bytes.
+- `manifest.pub.pem` — public verification key. The client embeds the same key and does not trust the repository copy.
+- `scripts/sign-manifest.ps1`, `scripts/verify-manifest.ps1` — maintainer signing and verification tools.
 
-Use the scripts from the repository root.
+## Client contract
 
-### Switch platform toolset
+1. The host fetches this repository from the fixed URL `https://github.com/CeruleanCode/Snap.ContentDelivery.git` (branch `main`).
+2. It verifies `manifest.sig` over the raw `manifest.json` bytes using the embedded public key.
+3. It requires schema version 1, the exact game version `7.3.0`, exact file size, and exact SHA-256 for both the Island DLL and `FullTrust.exe` before injecting anything.
+4. Any missing file, signature failure, hash/size mismatch, unsupported schema, or unsupported game version aborts injection.
 
-Switch all `.vcxproj` files between VS2022 `v143` and newer `v145`:
+## Signing a manifest update
 
-```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\set-platform-toolset.ps1 -Toolset v143
-powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\set-platform-toolset.ps1 -Toolset v145
-```
-
-Preview changes without writing files:
-
-```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\set-platform-toolset.ps1 -Toolset v143 -DryRun
-```
-
-### Sync `.slnx` and `.sln`
-
-Regenerate the VS2022 `.sln` from the `.slnx`:
+Keep the private key offline and never commit it:
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\sync-solution-files.ps1 -Direction SlnxToSln
+./scripts/sign-manifest.ps1 -Manifest manifest.json -PrivateKey <offline-key.pem> -Signature manifest.sig
+./scripts/verify-manifest.ps1 -Manifest manifest.json -Signature manifest.sig -PublicKey manifest.pub.pem -Root .
 ```
 
-Regenerate the `.slnx` from the VS2022 `.sln`:
+## Building the Island DLL
 
-```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\sync-solution-files.ps1 -Direction SlnToSlnx
-```
+The `Build UnlockerIsland` workflow builds `src/Snap.Hutao.Remastered.UnlockerIsland.sln` for Release x64 with vcpkg MinHook and uploads `Snap.Hutao.Remastered.UnlockerIsland.dll` as an artifact. Building HEAD is not guaranteed to be byte-identical to the committed 7.3.0 artifact; a new release must update `manifest.json`, re-sign `manifest.sig`, and commit the exact artifact that was built.
 
-Dry-run prints the canonical output that would be written:
+## Licensing
 
-```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\sync-solution-files.ps1 -Direction SlnxToSln -DryRun
-```
-
-The sync script intentionally accepts only this repository's current `.slnx` subset: `Solution`, `Configurations/Platform`, and C++ `Project` entries with `Path` and `Id`. If Visual Studio writes new elements or attributes, the script fails instead of guessing a lossy conversion.
-
-### Build with VS2022
-
-Build through the `.sln`, not by calling `.vcxproj` directly:
-
-```powershell
-$vs = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -version "[17.0,18.0)" -latest -property installationPath
-$msbuild = Join-Path $vs "MSBuild\Current\Bin\MSBuild.exe"
-& $msbuild "src\Snap.Hutao.Remastered.UnlockerIsland.sln" /t:Snap_Hutao_Remastered_UnlockerIsland /p:Configuration=Release /p:Platform=x64 /m
-```
-
-### vcpkg dependencies
-
-MinHook is restored through vcpkg manifest mode with a local overlay port:
-
-- `vcpkg.json`
-- `vcpkg-configuration.json`
-- `vcpkg-ports/minhook`
-
-The overlay port tracks upstream `TsudaKageyu/minhook` at `v1.3.4` and replaces the older checked-in `libMinHook.x64.lib` binaries.
+Source code is MIT-licensed; see `LICENSE.txt`. `FullTrust.exe` is a third-party binary whose source is unavailable and is not covered by the MIT license; see `THIRD_PARTY_NOTICES.md`.

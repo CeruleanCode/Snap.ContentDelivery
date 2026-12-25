@@ -21,7 +21,7 @@ Public source, build provenance, and signed content manifest for the local Hutao
 
 ## Signing a manifest update
 
-Keep the private key offline and never commit it:
+Keep the private key offline and never commit it. These scripts require PowerShell 7 (`pwsh`); Windows PowerShell 5.1 lacks `ImportFromPem`:
 
 ```powershell
 ./scripts/sign-manifest.ps1 -Manifest manifest.json -PrivateKey <offline-key.pem> -Signature manifest.sig

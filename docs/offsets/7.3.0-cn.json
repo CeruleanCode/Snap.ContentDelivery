@@ -1,0 +1,242 @@
+{
+  "aux": {
+    "ActorManagerGlobal": "0x56ED890",
+    "ActorManagerOffset": "0x6970",
+    "ActorManagerSite": "0x828E178",
+    "GetGlobalActor": "0xD16BF50",
+    "InLevelClockPageClosePage": "0xD0723F0"
+  },
+  "exe": {
+    "client": "cn",
+    "path": "E:/game/yuanshen/hk4e_cn/YuanShen.exe",
+    "sha256": "b77b586ddc5d69ec7f1f70db3c44dcf18fe2a59842f7277427215a4c99f7645e",
+    "size": 365245848
+  },
+  "gameVersion": "7.3.0",
+  "offsets": {
+    "AvatarPaimonAppear": "0xFD532E0",
+    "AvatarPaimonDisappear": "0xFD53FC0",
+    "CameraMove": "0xCD8EA80",
+    "CatherineDialogCtor": "0x92222B0",
+    "CatherineEntry": "0x82683B0",
+    "CatherineOpenDialog": "0x9220C70",
+    "CheckCanOpenMap": "0x8F9CDE0",
+    "CheckEnter": "0x100B16D0",
+    "ClosePage": "0x310",
+    "CombineEntry": "0x8F9EFD0",
+    "CombineEntryPartner": "0x9570D00",
+    "DamageText": "0xFDD2F40",
+    "ExplorationEntry": "0x956D810",
+    "FastSkipTalk": "0x8FA5219",
+    "FindObject": "0x4CA590",
+    "FindString": "0x497FD0",
+    "GameUpdate": "0x14A71E10",
+    "GetComponent": "0x4CABC0",
+    "GetFps": "0x4D24D0",
+    "GetName": "0x4CEF20",
+    "InLevelClockPageCloseButtonClicked": "0xD074060",
+    "InLevelClockPageOkButtonClicked": "0xD072370",
+    "IsObjectActive": "0x4D37A0",
+    "JoypadInput": "0xB3B0ED0",
+    "KeyboardMouseInput": "0xB3B0ED0",
+    "ObjectActive": "0x4C95C0",
+    "OpenTeam": "0xF7E31C0",
+    "OpenTeamAdvanced": "0xF7CA5B0",
+    "PlayerDiveMosaic": "0x8F3EC52",
+    "PlayerPerspective": "0x9BBDE30",
+    "QuestBanner": "0x1013B0E0",
+    "ResinList": "0x238",
+    "SetFog": "0x4EBE00",
+    "SetFov": "0x1514310",
+    "SetFps": "0x4EBD70",
+    "SetText": "0x151A6040",
+    "SetUid": "0xB305CE0",
+    "SetWaterMaskUID": "0xB626CD0",
+    "SetupPaimonConfig": "0x80D2E90",
+    "SetupPlayerProfilePage": "0x80D6170",
+    "SetupResinList": "0xD5C7510",
+    "TouchInput": "0xB3B0ED0",
+    "UIEntryConfigEntryConfigs": "0x18",
+    "UIEntryConfigStaticBlock": "0x56ED890",
+    "UIEntryConfigStaticField": "0x31BC8"
+  },
+  "patternHits": {
+    "ActorManagerGetGlobalActorCallPattern": {
+      "count": 1,
+      "first": "0x828E178"
+    },
+    "AvatarPaimonAppearPattern": {
+      "count": 1,
+      "first": "0xFD532E0"
+    },
+    "AvatarPaimonDisappearPattern": {
+      "count": 1,
+      "first": "0xFD53FC0"
+    },
+    "CatherineDialogCtorPattern": {
+      "count": 1,
+      "first": "0x92222B0"
+    },
+    "CatherineEntryPattern": {
+      "count": 1,
+      "first": "0x82683B0"
+    },
+    "CatherineOpenDialogPattern": {
+      "count": 1,
+      "first": "0x9220C70"
+    },
+    "CheckCanEnterPattern": {
+      "count": 1,
+      "first": "0x100B16D0"
+    },
+    "CheckCanOpenMapPattern": {
+      "count": 1,
+      "first": "0x8F9CDE0"
+    },
+    "ClosePageCallerPattern": {
+      "count": 1,
+      "first": "0x78485C0"
+    },
+    "CraftEntryPartnerPattern": {
+      "count": 1,
+      "first": "0x9570D00"
+    },
+    "CraftEntryPattern": {
+      "count": 1,
+      "first": "0x8F9EFD0"
+    },
+    "DisplayEffectPattern": {
+      "count": 1,
+      "first": "0xC925880"
+    },
+    "DisplayFogPattern": {
+      "count": 1,
+      "first": "0x4EBE00"
+    },
+    "EventCameraMovePattern": {
+      "count": 1,
+      "first": "0xCD8EA80"
+    },
+    "ExplorationEntryPattern": {
+      "count": 1,
+      "first": "0x956D810"
+    },
+    "FastSkipTalkPattern": {
+      "count": 1,
+      "first": "0x8FA51F0"
+    },
+    "FindGameObjectPattern": {
+      "count": 1,
+      "first": "0x4CA590"
+    },
+    "FindStringPattern": {
+      "count": 1,
+      "first": "0x497FD0"
+    },
+    "GameUpdatePattern": {
+      "count": 1,
+      "first": "0x14A71E10"
+    },
+    "GetComponentPattern": {
+      "count": 1,
+      "first": "0x4CABC0"
+    },
+    "GetFrameCountPattern": {
+      "count": 1,
+      "first": "0xEC56905"
+    },
+    "GetNamePattern": {
+      "count": 1,
+      "first": "0x4CEF20"
+    },
+    "InLevelClockPageCloseButtonClickedPattern": {
+      "count": 1,
+      "first": "0xD074060"
+    },
+    "InLevelClockPageClosePagePattern": {
+      "count": 1,
+      "first": "0xD0723F0"
+    },
+    "InLevelClockPageOkButtonClickedPattern": {
+      "count": 1,
+      "first": "0xD072370"
+    },
+    "IsActivePattern": {
+      "count": 1,
+      "first": "0x4D37A0"
+    },
+    "OpenTeamPageAccordinglyPattern": {
+      "count": 1,
+      "first": "0xF7CA5B0"
+    },
+    "OpenTeamPattern": {
+      "count": 1,
+      "first": "0xF7E31C0"
+    },
+    "PlayerDiveMosaicPattern": {
+      "count": 1,
+      "first": "0x8F3E350"
+    },
+    "PlayerPerspectivePattern": {
+      "count": 1,
+      "first": "0x9BBDE30"
+    },
+    "SetActivePattern": {
+      "count": 1,
+      "first": "0x4C95C0"
+    },
+    "SetFovPattern": {
+      "count": 1,
+      "first": "0x1514310"
+    },
+    "SetFrameCountPattern": {
+      "count": 1,
+      "first": "0xEC56900"
+    },
+    "SetTextPattern": {
+      "count": 1,
+      "first": "0x151A6040"
+    },
+    "SetUIDPattern": {
+      "count": 1,
+      "first": "0xB305CE0"
+    },
+    "SetWaterMaskUIDPattern": {
+      "count": 1,
+      "first": "0xB626CD0"
+    },
+    "SetupPaimonConfigPattern": {
+      "count": 1,
+      "first": "0x80D2E90"
+    },
+    "SetupPlayerProfilePagePattern": {
+      "count": 1,
+      "first": "0x80D6170"
+    },
+    "SetupQuestBannerPattern": {
+      "count": 1,
+      "first": "0x1013B0E0"
+    },
+    "SetupResinListPattern": {
+      "count": 1,
+      "first": "0xD5C7510"
+    },
+    "ShowOneDamageTextExPattern": {
+      "count": 1,
+      "first": "0xFDD2F40"
+    },
+    "SwitchInputDeviceToJoypadPattern": {
+      "count": 1,
+      "first": "0xD7F2EAC"
+    },
+    "SwitchInputDeviceToKeyboardPattern": {
+      "count": 1,
+      "first": "0xD7F2D30"
+    },
+    "SwitchInputDeviceToTouchScreenPattern": {
+      "count": 1,
+      "first": "0xD7E11DD"
+    }
+  },
+  "tool": "scripts/island-offsets.py"
+}

@@ -40,26 +40,27 @@ $msbuild = Join-Path $vs "MSBuild\Current\Bin\MSBuild.exe"
 
 `hook/Hooks.cpp` 按功能拆分：每个 `FunctionType` 对应 `function/` 下一个 `IFunction` 子类（`Initialize` / `OnUpdate` / `GetHookFunction` / `IsEnabled` / `SetEnabled` / `GetFunctionType`）。
 
-- `SetupHooks()`：选择偏移来源（`g_pEnv->ProvideOffsets` 为真用运行时提供的 `g_pEnv->Offsets`，否则用硬编码表）→ 创建所有 IFunction 实例 → 逐个 `Initialize()`（解析自身偏移 + `MH_CreateHook`）→ 挂主钩子（SetFov / SetUID / GameUpdate）。
+- `SetupHooks()`：`g_pEnv->ProvideOffsets` 为真时使用运行时提供的 `g_pEnv->Offsets`，否则调用 `ResolveOffsetsFromPatterns()` 用特征码扫描解析偏移；随后总是调用 `ResolveCatherineOffsetsFromPatterns()` / `ResolveLegacyPaimonMenuOffsetsFromPatterns()`（只补 0 值）→ 创建并 `Initialize()` 21 个 IFunction → 挂主钩子（SetFov / SetUid / GameUpdate / SetWaterMaskUID）。
 - `MasterHookSetFov`：每帧先 `DispatchUpdate()` 再执行 FOV 覆写，是主分发生。
-- `DispatchUpdate()`：`CheckResistInBeyd()` → 2000ms 限频 `CacheResistState()` → 遍历所有启用 IFunction 的 `OnUpdate()`。
+- `DispatchUpdate()`：`CheckResistInBeyd()` → 更新 `isResistedLastFrame` → 遍历所有 `IsEnabled()` 的 IFunction 的 `OnUpdate()`。
 - 共享全局变量（`findString`、`findGameObject`、`setActive` 等函数指针 + `originalSetFov` 等 trampoline）**定义在 Hooks.cpp，声明在 `function/HooksShared.h`**。新增 hook 的 trampoline 要在这里声明 + 在 Hooks.cpp 定义。
+- 修改机制、全部偏移/补丁说明与版本升级流程见 [`docs/game-update-playbook.md`](docs/game-update-playbook.md)。
 
 ### 偏移
 
-- 结构定义在 `HookFunctionOffsets.h`。
-- 硬编码国服/外服两张偏移表 `g_ChinaOffsets` / `g_OverseaOffsets` 在 `Constants.cpp`。`GetFunctionAddress(offset)`（`utils/MemoryUtils.cpp`）= `g_hModule + offset`，模块名优先 YuanShen.exe 再 GenshinImpact.exe。
-- **`Constants.cpp` 里的 pattern 字符串（`*Pattern`）是死代码**：当前没有任何特征码扫描器使用它们，偏移全部是硬编码 RVA。别花时间找扫描逻辑。
-- 游戏更新（如 7.0 适配）时只需更新两张偏移表；国服/外服偏移不同。
+- 结构定义在 `HookFunctionOffsets.h`；`GetFunctionAddress(offset)`（`utils/MemoryUtils.cpp`）= `g_hModule + offset`，模块名优先 YuanShen.exe 再 GenshinImpact.exe。
+- **`Constants.cpp` 的 pattern 字符串（`*Pattern`）是现行偏移来源**：`hook/Hooks.cpp` 的 `ResolveOffsetsFromPatterns()` 用 `Scanner::Scan` 逐条扫描（`ScanDirect` 直接地址、`ScanRel`/输入设备解析相对调用、`ScanPlayerDiveMosaic` 取函数内最后一个 E8、`FindResinListFieldOffset`/`FindDialogueCooldownJump` 读指令模式、`TryResolveUIEntryConfigAccess` 解析 UIEntryConfig）。`g_ChinaOffsets`/`g_OverseaOffsets` 只剩 `Constants.h` 末尾的 extern 声明，无定义也未使用。
+- 国服/外服偏移不同：成对签名 `XxxPattern` / `XxxPatternOversea` 按模块名（含 `GenshinImpact.exe` 选 Oversea）自动选择；凯瑟琳组先扫 CN 再扫 OS。
+- 游戏更新时改 `Constants.cpp` 的签名并重新核对偏移，流程与工具见 `docs/game-update-playbook.md`（`scripts/island-offsets.py` 静态复刻运行时解析，`docs/offsets/<version>-<client>.json` 为基线）。
 
 ### 千星奇域 resist 检测
 
-`Cache.cpp`：找到 UID GameObject 的 Text 组件，文本含 `GUID` 判定为"千星奇域"场景 → `CheckResistInBeyd()` 为真，多数功能被禁用；UID 命中 `BeyondWhiteList`（`Constants.cpp`）则豁免并改文字颜色。每帧在 `DispatchUpdate` / `HookGameUpdate` 里查 `g_cachedIsResisted`。
+`BeyondResist.cpp`：`HookSetWaterMaskUID` 每次收到 UID 文本时调 `CacheResistState(text)`。文本含 `GUID` 且命中 `BeyondBlackList`（`Constants.cpp`，当前仅 `L"32881931785"`）→ `g_cachedIsResisted = true`，多数功能被禁用；含 `GUID` 但未命中黑名单 → 把 `#FFFFFF99` 原地替换为 `#00FF00FF`；无 GUID/空文本 → 解除。`CheckResistInBeyd()` 返回缓存。
 
 ## 新增一个功能（checklist）
 
-1. `HookFunctionOffsets.h` 加偏移字段 + `Constants.cpp` 两张表赋值（或依赖 `ProvideOffsets`）。
-2. `function/Xxx.h/.cpp` 实现 `IFunction`：`Initialize()` 里 `GetFunctionAddress(offset)` + `MH_CreateHook`；若需要原始 trampoline，在 `HooksShared.h` 声明、`Hooks.cpp` 定义。
+1. `HookFunctionOffsets.h` 加偏移字段（注意 ABI 顺序）+`Constants.cpp` 加特征码；在 `ResolveOffsetsFromPatterns()` 里解析它（或依赖宿主 `ProvideOffsets`）。
+2. `function/Xxx.h/.cpp` 实现 `IFunction`：`Initialize()` 里 `GetFunctionAddress(offset)` + `MH_CreateHook`（或 `Patch`）；若需要原始 trampoline，在 `HooksShared.h` 声明、`Hooks.cpp` 定义。
 3. `function/FunctionType.h` 加枚举值。
 4. `SetupHooks()` 里 `new Xxx()` 注册。
 5. 如需外部开关：改 `HookEnvironment.h`（**注意 ABI 约束**，同步外部 Provider + Test）。
